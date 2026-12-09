@@ -111,43 +111,45 @@ Back to the Dungeon은 여러 종류의 총기와 적 패턴을 활용해 스테
 - 무기 종류별 파생 클래스에서 단발, 연사, 점사, 산탄, 폭발 등 발사 방식을 구체화합니다.
 - 무기 슬롯과 현재 무기 정보는 저장 시스템과 연동됩니다.
 
-**핵심 코드 (발췌)**
+**핵심 코드 (원문)**
 
-[`PlayerShooter`](Scripts/Player/PlayerShooter.cs)는 슬롯 유효성과 교체 가능 상태를 확인한 뒤 코루틴으로 무기를 전환합니다. [`Weapon`](Scripts/Weapon/Weapon.cs)은 재장전 중복을 차단하고, 대기 시간이 끝나면 탄창과 상태를 복원합니다.
+담당한 발사 로직의 예로 3점사 소총 [`BurstRifle`](Scripts/Weapon/PlayerWeapon/BurstRifle.cs)의 발사 부분을 그대로 옮겼습니다. 한 번의 입력으로 반동 방향을 정한 뒤 0.1초 간격으로 세 발을 쏩니다. 무기 전환(`PlayerShooter.SwapWeapon`)과 재장전(`Weapon.Reload`)은 공동 작업 영역이며 링크한 파일에 있습니다.
 
 ~~~csharp
-// PlayerShooter.cs
-public void SwapWeapon(byte slotIndex)
+// BurstRifle.cs
+public override void Fire()
 {
-    if (!CanSwap)
-        return;
-
-    if (slotIndex < weaponSlot.Count &&
-        weaponSlot[slotIndex] != weapon &&
-        weaponSlot[slotIndex] != null)
+    if (WeaponState == State.ReadyToFire && onFire == true && cur_Bullet > 0)
     {
-        StartCoroutine(SwapWeaponDelay(weaponSlot[slotIndex]));
+        SetWeaponState();
+
+        onFire = false;
+
+        Vector3 ricoil = Convert_V3ctor();
+        StartCoroutine(Delay(BurstFire,ricoil));
+
+        if (cur_Bullet <= 0)
+            WeaponState = State.Empty;
     }
 }
 
-// Weapon.cs
-public virtual void Reload()
+void BurstFire(Vector3 ricoil)
 {
-    if (WeaponState == State.Reloading || cur_Bullet >= max_Bullet)
-        return;
-
-    IsReload = true;
-    StartCoroutine(IEReload());
+    muzzleFlash.Play();
+    if (audioSource)
+        audioSource.PlayOneShot(fireSound);
+    var tmp = Instantiate(bullet, Fireposition.transform.position, transform.rotation).GetComponent<Bullet>(); // 총알 
+    tmp.SetBullet(this.damage, ricoil, max_distance, true, Bullet.Target.Enemy); // 데미지, 회전, 최대거리 등 전달
+    cur_Bullet--;
 }
 
-protected IEnumerator IEReload()
+IEnumerator Delay(Action<Vector3> Func,Vector3 ricoil)
 {
-    WeaponState = State.Reloading;
-    yield return new WaitForSeconds(reload_time);
-
-    IsReload = false;
-    cur_Bullet = max_Bullet;
-    WeaponState = State.ReadyToFire;
+    for (int i = 0; i < 3; i++)
+    {
+        Func(ricoil);
+        yield return new WaitForSeconds(0.1f);
+    }
 }
 ~~~
 
@@ -180,7 +182,7 @@ protected IEnumerator IEReload()
 - [`ItemManager`](Scripts/Manager/ItemManager.cs)가 스테이지의 적을 조회하고 `OnDeath` 이벤트에 드롭 처리를 등록합니다.
 - 각 아이템의 가중치 합을 기준으로 누적 확률을 계산해 보상을 선택합니다.
 
-**핵심 코드 (발췌)**
+**핵심 코드 (읽기 쉽게 정리한 것이며, 원본은 링크한 파일에 있습니다)**
 
 [`ItemManager`](Scripts/Manager/ItemManager.cs)는 적의 사망 이벤트를 구독하고, 누적 가중치 방식으로 생성할 아이템을 선택합니다.
 
@@ -280,7 +282,7 @@ private void OnEnemyDeath(Enemy enemy)
 - [`Door`](Scripts/Other%20Objects/Interation%20Objects/Door.cs)는 코루틴과 보간을 이용해 문을 정해진 시간 동안 이동시킵니다.
 - 동작 완료 후 스위치의 충돌을 비활성화해 중복 실행을 방지합니다.
 
-**핵심 코드 (발췌)**
+**핵심 코드 (읽기 쉽게 정리한 것이며, 원본은 링크한 파일에 있습니다)**
 
 [`Switch`](Scripts/Other%20Objects/Interation%20Objects/Switch.cs)는 적 사망 또는 플레이어 입력을 문 개방 조건으로 연결하고, [`Door`](Scripts/Other%20Objects/Interation%20Objects/Door.cs)는 코루틴에서 위치를 보간합니다.
 

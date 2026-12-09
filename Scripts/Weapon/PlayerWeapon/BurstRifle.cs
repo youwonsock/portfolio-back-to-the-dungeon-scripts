@@ -28,7 +28,7 @@ public class BurstRifle : Weapon
         if (audioSource)
             audioSource.PlayOneShot(fireSound);
         var tmp = Instantiate(bullet, Fireposition.transform.position, transform.rotation).GetComponent<Bullet>(); // ì´ì•Œ 
-        tmp.SetBullet(this.damage, ricoil, max_distance, true, Bullet.Target.Enemy); // ?°ë¯¸ì??, ?šŒ? „, ìµœë??ê±°ë¦¬ ?“± ? „?‹¬
+        tmp.SetBullet(this.damage, ricoil, max_distance, true, Bullet.Target.Enemy); // ë°ë¯¸ì§€, íšŒì „, ìµœëŒ€ê±°ë¦¬ ë“± ì „ë‹¬
         cur_Bullet--;
     }
 
@@ -53,8 +53,8 @@ public class BurstRifle : Weapon
 
     Vector3 Convert_V3ctor()
     {
-        float cur_recoil = UnityEngine.Random.Range(-recoil, recoil); // ë°˜ë™ê°? ?œ?¤?œ¼ë¡? ?ƒ?„±
+        float cur_recoil = UnityEngine.Random.Range(-recoil, recoil); // ë°˜ë™ê°’ ëœë¤ìœ¼ë¡œ ìƒì„±
         Vector3 vector3 = (Vector3)(Fireposition.transform.right); // ë°©í–¥ êµ¬í•¨
-        return (Quaternion.Euler(0f, 0f, cur_recoil) * vector3).normalized; // ë°˜ë™?— ?”°ë¥? ?šŒ? „ ?›„ ? •ê·œí™”
+        return (Quaternion.Euler(0f, 0f, cur_recoil) * vector3).normalized; // ë°˜ë™ì— ë”°ë¥¸ íšŒì „ í›„ ì •ê·œí™”
     }
 }
