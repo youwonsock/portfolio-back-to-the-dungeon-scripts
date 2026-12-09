@@ -1,6 +1,6 @@
 # Back to the Dungeon
 
-Unity 기반 2D 플랫폼 슈팅 게임에서 전투, 적 패턴, 아이템, UI, 저장 시스템을 구현한 팀 포트폴리오 프로젝트입니다.
+Unity로 만든 2D 플랫폼 슈팅 게임입니다. 팀 프로젝트이며, 이 문서는 그중 제가 맡은 적 패턴·무기 발사·아이템·UI 코드를 중심으로 설명합니다.
 
 > 이 저장소는 완전한 Unity 프로젝트가 아니라 프로젝트에서 사용한 C# 스크립트와 UML을 공개한 저장소입니다.
 
@@ -18,13 +18,13 @@ Unity 기반 2D 플랫폼 슈팅 게임에서 전투, 적 패턴, 아이템, UI,
 
 | 항목 | 내용 |
 | --- | --- |
-| 개발 형태 | Team UGD 팀 프로젝트 — 프로그래머 3명 |
+| 개발 형태 | 팀 프로젝트 (Team UGD) — 개발자 3명 |
 | 내 역할 | 몬스터와 보스 탄막, 아이템과 드롭, UI, 상호작용 오브젝트, 무기 9종 발사 로직 |
-| 개발자 | 유원석 (You Won Sock) |
+| 담당 개발자 | 유원석 (You Won Sock) |
 | GitHub | [youwonsock](https://github.com/youwonsock) |
 | 이메일 | qazwsx233434@gmail.com |
 | 개발 기간 | 2021.09 ~ 2022.03 |
-| 프로젝트 목적 | Unity 2D 액션 게임의 전투·적 패턴·아이템·UI·저장 시스템 설계 및 구현 |
+| 프로젝트 목적 | 팀 단위로 Unity 2D 플랫폼 슈팅 게임 제작 |
 | 장르 | 2D 플랫폼 슈팅 |
 | 플랫폼 | Windows |
 | 개발 언어 | C# 7.2 |
@@ -34,20 +34,16 @@ Unity 기반 2D 플랫폼 슈팅 게임에서 전투, 적 패턴, 아이템, UI,
 
 ## 프로젝트 요약
 
-Back to the Dungeon은 여러 종류의 총기와 적 패턴을 활용해 스테이지를 진행하는 2D 플랫폼 슈팅 게임입니다. 공통 시스템을 추상 클래스와 인터페이스로 구성하고, 이벤트와 코루틴을 이용해 전투·아이템·UI·저장 기능을 연결했습니다.
+Back to the Dungeon은 여러 종류의 총기와 적 패턴을 활용해 스테이지를 진행하는 2D 플랫폼 슈팅 게임입니다. 제가 맡은 부분의 동작 흐름은 다음과 같습니다.
 
-주요 실행 흐름은 다음과 같습니다.
-
-1. `PlayerInput`과 `PlayerMovement`가 입력과 이동을 처리합니다.
-2. `PlayerShooter`가 무기 슬롯, 조준, 발사, 재장전, 무기 교체를 조정합니다.
-3. `Weapon` 파생 클래스와 `Bullet`이 무기별 발사 방식과 충돌 피해를 처리합니다.
-4. `EnemyDetection`, `EnemyPathfinder`, `EnemyAttacker`가 탐지·이동·스킬 실행을 담당합니다.
-5. `Entity.OnDeath` 이벤트를 통해 사망 처리, UI 갱신, 아이템 드롭을 연결합니다.
-6. `SaveManager`가 `ISaveable` 구현 객체의 플레이어·무기·설정 데이터를 저장하고 불러옵니다.
+1. 무기 파생 클래스(`BurstRifle` 등 9종)가 무기별 발사 방식(단발·연사·점사·산탄·폭발)을 정합니다.
+2. 몬스터 클래스(`Astronaut`, `Beez`, `Squirrel`)와 보스 탄막 스킬(`BossSpreadSkill`)이 적마다 다른 공격 패턴을 만듭니다.
+3. `ItemManager`가 적의 `OnDeath` 이벤트를 구독해 가중치에 따라 아이템을 떨어뜨립니다.
+4. `UIManager`가 체력·탄약·코인·보스 체력과 무기 슬롯 표시를 갱신하고, 일시정지·설정 화면을 관리합니다.
+5. `Switch`와 `Door`가 적 처치나 플레이어 입력을 조건으로 문을 엽니다.
 
 - [게임 트레일러](https://www.youtube.com/watch?v=hy_my0OQddc)
 - [itch.io 다운로드](https://devslem.itch.io/back-to-the-dungeon)
-- [개인 구현 기록](Portfolios/portfolio-YouWonSock.md)
 
 ## 담당 범위
 
