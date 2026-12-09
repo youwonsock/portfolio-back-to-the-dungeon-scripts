@@ -18,7 +18,8 @@ Unity 기반 2D 플랫폼 슈팅 게임에서 전투, 적 패턴, 아이템, UI,
 
 | 항목 | 내용 |
 | --- | --- |
-| 개발 형태 | Team UGD 팀 프로젝트 |
+| 개발 형태 | Team UGD 팀 프로젝트 — 프로그래머 3명 (저장소 기여자 기준) |
+| 내 역할 | 몬스터와 보스 탄막, 아이템과 드롭, UI, 상호작용 오브젝트, 무기 9종 발사 로직 |
 | 개발자 | 유원석 (You Won Sock) |
 | GitHub | [youwonsock](https://github.com/youwonsock) |
 | 이메일 | qazwsx233434@gmail.com |
@@ -50,16 +51,20 @@ Back to the Dungeon은 여러 종류의 총기와 적 패턴을 활용해 스테
 
 ## 담당 범위
 
-이 저장소에는 팀 전체가 작성한 스크립트가 포함되어 있습니다. 아래 항목은 유원석이 담당한 주요 구현입니다.
+이 저장소에는 팀 전체가 작성한 스크립트가 들어 있습니다. 아래는 제가 맡은 구현이고, **공동 작업**이라고 적은 항목은 팀원과 함께 만든 영역입니다.
 
-- 플레이어 체력, 피격, 사망, 부활, 무적 상태 처리
-- 무기 공통 구조와 권총·소총·산탄총·저격총·미니건·대포 등 9종의 발사 로직
-- 무기 슬롯 추가·교체·전환 및 저장 데이터 연동
-- 자폭형·비행형·돌진형 몬스터와 보스 탄막 스킬
-- 필드 아이템, 상점 아이템, 가중치 기반 아이템 드롭
-- HUD, 일시정지, 설정, 보스 체력, 무기 슬롯 UI
-- `ISaveable` 기반 플레이어·무기·설정 데이터 저장 시스템
-- 문·스위치 및 보스 이벤트 트리거 등 상호작용 오브젝트
+| 영역 | 내용 | 구분 |
+| --- | --- | --- |
+| 적 | 자폭형·비행형·돌진형 몬스터와 보스 탄막 스킬 | 담당 |
+| 아이템 | 필드 아이템, 상점 아이템, 가중치 기반 아이템 드롭 | 담당 |
+| UI | HUD, 일시정지, 설정, 보스 체력, 무기 슬롯 UI | 담당 |
+| 상호작용 오브젝트 | 문·스위치, 보스 이벤트 트리거 | 담당 |
+| 무기 | 권총·소총·산탄총·저격총·미니건·대포 등 9종의 발사 로직 | 담당 |
+| 무기 제어 | 무기 공통 구조, 슬롯 추가·교체·전환 | 공동 작업 |
+| 플레이어 상태 | 체력, 피격, 사망, 부활, 무적 상태 처리 | 공동 작업 |
+| 저장 | `ISaveable` 기반 플레이어·무기·설정 데이터 저장 | 공동 작업 |
+
+팀원별 기록은 [`Portfolios`](Portfolios) 폴더에 있습니다. 적의 탐지와 이동(`EnemyDetection`, `EnemyMovement`), 경로 탐색은 팀원이 구현했습니다.
 
 ## 사용 기술
 
@@ -92,7 +97,7 @@ Back to the Dungeon은 여러 종류의 총기와 적 패턴을 활용해 스테
 
 ## 기능 상세
 
-### 무기 및 무기 슬롯 시스템
+### 무기 및 무기 슬롯 시스템 (발사 로직 담당, 제어 구조 공동 작업)
 
 **목적**
 
@@ -106,7 +111,7 @@ Back to the Dungeon은 여러 종류의 총기와 적 패턴을 활용해 스테
 - 무기 종류별 파생 클래스에서 단발, 연사, 점사, 산탄, 폭발 등 발사 방식을 구체화합니다.
 - 무기 슬롯과 현재 무기 정보는 저장 시스템과 연동됩니다.
 
-**핵심 코드**
+**핵심 코드 (발췌)**
 
 [`PlayerShooter`](Scripts/Player/PlayerShooter.cs)는 슬롯 유효성과 교체 가능 상태를 확인한 뒤 코루틴으로 무기를 전환합니다. [`Weapon`](Scripts/Weapon/Weapon.cs)은 재장전 중복을 차단하고, 대기 시간이 끝나면 탄창과 상태를 복원합니다.
 
@@ -146,7 +151,7 @@ protected IEnumerator IEReload()
 }
 ~~~
 
-### 적 캐릭터 및 공격 패턴
+### 적 캐릭터 및 공격 패턴 (담당)
 
 **목적**
 
@@ -154,7 +159,7 @@ protected IEnumerator IEReload()
 
 **핵심 구현**
 
-- `EnemyDetection`과 `EnemyPathfinder`가 플레이어 탐지와 경로 이동을 처리합니다.
+- 팀원이 구현한 `EnemyDetection`과 `EnemyPathfinder`가 플레이어 탐지와 경로 이동을 처리하고, 아래 몬스터들이 그 위에서 동작합니다.
 - 자폭형 `Astronaut`는 타깃을 추적하며, 플레이어를 감지한 상태에서 사망하면 폭탄을 생성합니다.
 - `Squirrel`은 스킬 발동 시 일반 이동과 경로 탐색을 잠시 중단하고 플레이어 방향으로 돌진합니다.
 - 돌진 중 낭떠러지를 감지하면 설정에 따라 진행 방향을 반전합니다.
@@ -162,7 +167,7 @@ protected IEnumerator IEReload()
 
 <img src="Docs/Images/enemy-skill-flow.png" alt="적 탐지와 스킬 실행 흐름 UML" width="85%">
 
-### 아이템 및 가중치 드롭
+### 아이템 및 가중치 드롭 (담당)
 
 **목적**
 
@@ -175,7 +180,7 @@ protected IEnumerator IEReload()
 - [`ItemManager`](Scripts/Manager/ItemManager.cs)가 스테이지의 적을 조회하고 `OnDeath` 이벤트에 드롭 처리를 등록합니다.
 - 각 아이템의 가중치 합을 기준으로 누적 확률을 계산해 보상을 선택합니다.
 
-**핵심 코드**
+**핵심 코드 (발췌)**
 
 [`ItemManager`](Scripts/Manager/ItemManager.cs)는 적의 사망 이벤트를 구독하고, 누적 가중치 방식으로 생성할 아이템을 선택합니다.
 
@@ -213,7 +218,7 @@ private void OnEnemyDeath(Enemy enemy)
 }
 ~~~
 
-### 플레이어 상태와 부활
+### 플레이어 상태와 부활 (공동 작업)
 
 **목적**
 
@@ -229,7 +234,7 @@ private void OnEnemyDeath(Enemy enemy)
 
 <img src="Docs/Images/hero-state.png" alt="Hero 상태 전이 UML" width="80%">
 
-### UI 통합 관리
+### UI 통합 관리 (담당)
 
 **목적**
 
@@ -245,7 +250,7 @@ private void OnEnemyDeath(Enemy enemy)
 
 <img src="Docs/Images/ui-relations.png" alt="UIManager 갱신 관계 UML" width="85%">
 
-### 저장 시스템
+### 저장 시스템 (공동 작업)
 
 **목적**
 
@@ -262,7 +267,7 @@ private void OnEnemyDeath(Enemy enemy)
 
 <img src="Docs/Images/save-sequence.png" alt="저장과 불러오기 시퀀스 UML" width="80%">
 
-### 문과 스위치 상호작용
+### 문과 스위치 상호작용 (담당)
 
 **목적**
 
@@ -275,7 +280,7 @@ private void OnEnemyDeath(Enemy enemy)
 - [`Door`](Scripts/Other%20Objects/Interation%20Objects/Door.cs)는 코루틴과 보간을 이용해 문을 정해진 시간 동안 이동시킵니다.
 - 동작 완료 후 스위치의 충돌을 비활성화해 중복 실행을 방지합니다.
 
-**핵심 코드**
+**핵심 코드 (발췌)**
 
 [`Switch`](Scripts/Other%20Objects/Interation%20Objects/Switch.cs)는 적 사망 또는 플레이어 입력을 문 개방 조건으로 연결하고, [`Door`](Scripts/Other%20Objects/Interation%20Objects/Door.cs)는 코루틴에서 위치를 보간합니다.
 
